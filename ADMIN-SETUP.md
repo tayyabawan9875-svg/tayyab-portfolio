@@ -51,7 +51,14 @@ address, so bookmark it.
 - **Web address:** can be edited until the article is first public, then fixed,
   so links people have shared keep working.
 - **Scheduling:** choose a date in Pakistan time. The article appears by itself.
-- **Forgotten password:** set a new one in Supabase under Authentication > Users.
+- **Forgotten password:** open Supabase > SQL Editor and run this with your own
+  new password (12 characters or more). Do not save the query afterwards.
+
+  ```sql
+  update auth.users
+  set encrypted_password = extensions.crypt('YOUR-NEW-PASSWORD', extensions.gen_salt('bf', 10))
+  where email = 'YOUR-EMAIL';
+  ```
 - **Opinion or Archive:** choose under **Where to post** in the editor. An article
   can be moved between the two at any time, and old links follow it.
 - **The 92 earlier columns** are in the Archive and are edited like any other

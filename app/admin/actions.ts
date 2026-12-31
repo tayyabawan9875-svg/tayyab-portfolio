@@ -106,14 +106,16 @@ export async function signIn(_: string | null, form: FormData): Promise<string |
     console.error("Sign-in error:", error.message);
     return "Sign-in is not available just now. Please try again.";
   }
-  const { data: admin } = await supabase
+  const { data: admin, error: adminError } = await supabase
     .from("admins")
     .select("user_id")
     .eq("user_id", data.user.id)
     .maybeSingle();
   if (!admin) {
     await supabase.auth.signOut();
-    return "The email or password is not correct.";
+    if (adminError) return "Sign-in is not available just now. Please try again.";
+    // Only someone with the right password gets this far, so it gives nothing away.
+    return "Your password is correct, but this account does not have admin access yet.";
   }
   redirect("/admin");
 }
