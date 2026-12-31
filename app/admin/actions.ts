@@ -49,8 +49,12 @@ const imageTypes: Record<string, string> = {
   "image/webp": "webp",
   "image/gif": "gif",
 };
+/** Uploaded images, and the illustrations kept in public/img/articles. */
 const imageOrNull = (value: unknown) =>
-  isWebUrl(value) && value.startsWith(mediaPrefix) ? value : null;
+  (isWebUrl(value) && value.startsWith(mediaPrefix)) ||
+  (typeof value === "string" && /^\/img\/articles\/[a-z0-9-]+\.webp$/.test(value))
+    ? value
+    : null;
 
 /** Gives the browser one-time permission to upload one image. The bucket
  *  itself enforces the file type and the 5 MB limit. */

@@ -55,7 +55,7 @@ export default async function ArticlePage({ slug, archived }: { slug: string; ar
     "@type": "OpinionNewsArticle",
     headline: opinion.title,
     description: opinion.metaDescription || opinion.excerpt || undefined,
-    image: opinion.featuredImage ? [opinion.featuredImage] : undefined,
+    image: opinion.featuredImage ? [new URL(opinion.featuredImage, siteUrl).href] : undefined,
     datePublished: opinion.publishedAt,
     dateModified: opinion.updatedAt,
     articleSection: opinion.category?.name,
