@@ -45,48 +45,6 @@ export default function AboutPage({ author, total }: { author: Author; total: nu
     },
   ];
 
-  const journey = [
-    {
-      step: 1,
-      title: "MA History",
-      description: "Master of Arts in History, University of Sargodha, 2022.",
-    },
-    {
-      step: 2,
-      title: "Teacher",
-      description:
-        "Primary and elementary education, April 2022 to September 2025.",
-    },
-    {
-      step: 3,
-      title: "MA Political Science",
-      description:
-        "Master of Arts in Political Science, University of Sargodha, 2023.",
-    },
-    {
-      step: 4,
-      title: "PMS Examination",
-      description: "Attempted in 2023 and again in 2024.",
-    },
-    {
-      step: 5,
-      title: "CSS Examination",
-      description: "Attempted in 2025.",
-    },
-    {
-      step: 6,
-      title: "Call Center Agent",
-      description:
-        "Future Tech Informatics, Sargodha, January 2026 to present.",
-    },
-    {
-      step: 7,
-      title: "Independent Columnist",
-      description:
-        "Columnist and freelance article writer. This work is ongoing.",
-    },
-  ];
-
   const experience = [
     {
       title: "Master of Arts in Political Science",
@@ -116,17 +74,6 @@ export default function AboutPage({ author, total }: { author: Author; total: nu
       description:
         "Pursuing a long-term aspiration of contributing to public administration through Pakistan's competitive examination system, including CSS and PMS.",
     },
-  ];
-
-  // Examination attempts only. None of these is a pass, selection or appointment.
-  const examAttempts = [
-    "PMS: 2",
-    "CSS: 1",
-    "PPSC one-paper: 27",
-    "FPSC one-paper: 5",
-    "FGEI one-paper: 2",
-    "STIs: 2",
-    "CTIs: 2",
   ];
 
   return (
@@ -405,66 +352,6 @@ export default function AboutPage({ author, total }: { author: Author; total: nu
                 <Icons.Mail className="w-4 h-4" /> Contact Me
               </button>
             </Link>
-          </div>
-        </section>
-
-        {/* Journey */}
-        <section className="mb-16 bg-white rounded-2xl p-8 shadow-sm border border-gray-100">
-          <h2 className="text-2xl md:text-3xl font-bold text-gray-900 mb-8 text-center">
-            My Journey So Far
-          </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            {journey.slice(0, 4).map((step) => (
-              <div
-                key={step.step}
-                className="text-center p-4 rounded-xl hover:bg-gray-50 transition"
-              >
-                <div className="w-12 h-12 bg-[#021B2C] text-white rounded-full flex items-center justify-center mx-auto mb-3 text-xl font-bold">
-                  {step.step}
-                </div>
-                <h4 className="font-semibold text-gray-900 text-sm mb-1">
-                  {step.title}
-                </h4>
-                <p className="text-gray-600 text-xs">{step.description}</p>
-              </div>
-            ))}
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-4">
-            {journey.slice(4).map((step) => (
-              <div
-                key={step.step}
-                className="text-center p-4 rounded-xl hover:bg-gray-50 transition"
-              >
-                <div className="w-12 h-12 bg-[#021B2C] text-white rounded-full flex items-center justify-center mx-auto mb-3 text-xl font-bold">
-                  {step.step}
-                </div>
-                <h4 className="font-semibold text-gray-900 text-sm mb-1">
-                  {step.title}
-                </h4>
-                <p className="text-gray-600 text-xs">{step.description}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Competitive examinations */}
-        <section className="mb-16 bg-gray-900 text-white rounded-2xl p-8">
-          <h2 className="text-2xl md:text-3xl font-bold mb-4 text-center">
-            Competitive Examination Journey
-          </h2>
-          <p className="text-gray-300 text-center mb-6">
-            The number of times each examination has been attempted. These are
-            attempts only, not qualifications, selections, or appointments.
-          </p>
-          <div className="flex flex-wrap justify-center gap-3">
-            {examAttempts.map((exam) => (
-              <span
-                key={exam}
-                className="bg-white/10 px-4 py-2 rounded-lg text-sm font-medium"
-              >
-                {exam}
-              </span>
-            ))}
           </div>
         </section>
 
