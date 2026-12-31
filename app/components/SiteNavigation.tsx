@@ -8,6 +8,7 @@ import {
   Menu,
   Home,
   Info,
+  LockKeyhole,
   Phone,
   Archive,
   GraduationCap,
@@ -52,7 +53,7 @@ const laterNavLinks = [
 ];
 
 const itemClass =
-  "text-white text-base whitespace-nowrap rounded-xl font-semibold transform duration-300 transition-all hover:bg-white/10 hover:-translate-y-1 px-2.5 xl:px-4 py-2";
+  "text-white text-base whitespace-nowrap rounded-xl font-semibold transform duration-300 transition-all hover:bg-white/10 hover:-translate-y-1 px-1.5 xl:px-3 py-2";
 
 const mobileTopicLinks = columnTopics.map((p) => ({
   href: p.href,
@@ -221,6 +222,15 @@ function SiteNavigation() {
                   Read Opinion
                 </button>
               </Link>
+              <Link
+                href="/admin"
+                prefetch={false}
+                onClick={() => setIsOpen(false)}
+                className="mx-4 mb-6 flex items-center justify-center gap-2 self-stretch rounded-xl border border-white/50 px-6 py-3 font-semibold transition hover:bg-white hover:text-[#021B2C]"
+              >
+                <LockKeyhole className="h-4 w-4" aria-hidden="true" />
+                Admin
+              </Link>
             </div>
           </SheetContent>
         </Sheet>
@@ -249,7 +259,7 @@ function SiteNavigation() {
               ))}
 
               <NavigationMenuItem>
-                <NavigationMenuTrigger className="text-white text-base font-semibold px-2.5 xl:px-4">
+                <NavigationMenuTrigger className="text-white text-base font-semibold px-1.5 xl:px-3">
                   <Link href="/archive">Archive</Link>
                 </NavigationMenuTrigger>
                 <NavigationMenuContent>
@@ -291,7 +301,7 @@ function SiteNavigation() {
           </NavigationMenu>
         </div>
         <div className="hidden lg:flex items-center gap-3 text-white py-4">
-          <Link href={site.phoneLink} className="hidden min-[1400px]:flex gap-2 justify-center ">
+          <Link href={site.phoneLink} className="hidden min-[1500px]:flex gap-2 justify-center ">
             <PhoneCall />
             <h3>{site.phone}</h3>
           </Link>
@@ -299,6 +309,15 @@ function SiteNavigation() {
             <button className="bg-white text-[#021B2C] px-4 xl:px-6 py-3 rounded-xl font-semibold whitespace-nowrap transition transform duration-300 hover:-translate-y-1">
               Read Opinion
             </button>
+          </Link>
+          {/* The dashboard asks for a sign-in; this is only a shortcut to it. */}
+          <Link
+            href="/admin"
+            prefetch={false}
+            className="flex items-center gap-2 rounded-xl border border-white/50 px-3 xl:px-5 py-3 font-semibold whitespace-nowrap transition transform duration-300 hover:-translate-y-1 hover:bg-white hover:text-[#021B2C]"
+          >
+            <LockKeyhole className="h-4 w-4" aria-hidden="true" />
+            Admin
           </Link>
         </div>
       </div>

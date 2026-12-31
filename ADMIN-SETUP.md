@@ -38,8 +38,8 @@ then deploy again.
 ## 5. Sign in
 
 Run `npm install` and `npm run dev`, then open
-http://localhost:3000/admin/login. The public website never links to this
-address, so bookmark it.
+http://localhost:3000/admin/login. The **Admin** button in the website's
+menu opens the same page.
 
 ## Good to know
 
