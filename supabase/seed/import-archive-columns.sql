@@ -1,5 +1,6 @@
--- Copies articles from archive-columns.json (the 92 earlier columns) or
--- archive-2026-10-11.json (12 from October and November 2026) into the Archive
+-- Copies articles from archive-columns.json (the 92 earlier columns),
+-- archive-2026-10-11.json or archive-2026-10-05.json (12 and 11 more from October
+-- and November 2026) into the Archive
 -- with their original dates. Running it again adds nothing: existing addresses are
 -- skipped. Put the file's text in place of :'columns'.
 --
