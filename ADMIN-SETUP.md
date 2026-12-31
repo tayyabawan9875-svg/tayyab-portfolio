@@ -7,7 +7,7 @@ admin portal cannot be opened. Allow about 10 minutes.
 
 Already done for this website's Supabase project. To repeat it in another
 project, open **SQL Editor**, paste everything from
-`supabase/migrations/20261231175536_opinion_publishing.sql`, and press **Run**
+the files in `supabase/migrations`, in order, and press **Run**
 once. It creates the articles, categories and author profile tables, their
 access rules, and the `media` image storage.
 
@@ -52,5 +52,7 @@ address, so bookmark it.
   so links people have shared keep working.
 - **Scheduling:** choose a date in Pakistan time. The article appears by itself.
 - **Forgotten password:** set a new one in Supabase under Authentication > Users.
-- **The 92 earlier columns** are stored in `app/data`, not in the database. They
-  cannot be edited or deleted from the admin portal.
+- **Opinion or Archive:** choose under **Where to post** in the editor. An article
+  can be moved between the two at any time, and old links follow it.
+- **The 92 earlier columns** are in the Archive and are edited like any other
+  article. A copy of their original text is kept in `supabase/seed`.

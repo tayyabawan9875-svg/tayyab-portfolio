@@ -40,6 +40,7 @@ export type OpinionSummary = {
   archived: boolean;
   featured: boolean;
   readingTime: number;
+  words: number;
   publishedAt: string | null;
   createdAt: string;
   updatedAt: string;
@@ -67,11 +68,17 @@ export type OpinionInput = {
   featuredImage: string | null;
   imageCaption: string;
   imageCredit: string;
+  /** True posts it to the Archive, false to the Opinion page. */
+  archived: boolean;
   featured: boolean;
   seoTitle: string;
   metaDescription: string;
   socialImage: string | null;
 };
+
+/** An article lives on one page at a time. Its other address redirects. */
+export const articlePath = (item: { slug: string; archived: boolean }) =>
+  `/${item.archived ? "archive" : "opinion"}/${item.slug}`;
 
 export const isScheduled = (item: Pick<OpinionSummary, "status" | "publishedAt">) =>
   item.status === "published" && !!item.publishedAt && new Date(item.publishedAt) > new Date();

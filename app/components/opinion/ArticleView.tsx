@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { articleAuthor, type Author, type Opinion } from "@/lib/opinion-types";
+import { docText } from "@/lib/rich-text";
 import Byline, { AuthorAvatar } from "./Byline";
 import RichText from "./RichText";
 
@@ -9,11 +10,15 @@ export default function ArticleView({
   author: profile,
   tools,
 }: {
-  opinion: Omit<Opinion, "id" | "slug" | "archived" | "featured" | "createdAt" | "updatedAt" | "status">;
+  opinion: Omit<Opinion, "id" | "slug" | "words" | "archived" | "featured" | "createdAt" | "updatedAt" | "status">;
   author: Author;
   tools?: React.ReactNode;
 }) {
   const author = articleAuthor(opinion, profile);
+  // Many older columns use their own first lines as the description.
+  const showExcerpt =
+    opinion.excerpt &&
+    !docText(opinion.content).trimStart().startsWith(opinion.excerpt.replace(/\s*(…|\.{3})$/, ""));
   const note = [opinion.imageCaption, opinion.imageCredit && `Credit: ${opinion.imageCredit}`]
     .filter(Boolean)
     .join(" · ");
@@ -30,7 +35,7 @@ export default function ArticleView({
         >
           {opinion.title}
         </h1>
-        {opinion.excerpt && (
+        {showExcerpt && (
           <p dir="auto" className="mt-5 font-editorial text-xl leading-relaxed text-pretty text-[#46535f] sm:text-[1.4375rem]">
             {opinion.excerpt}
           </p>

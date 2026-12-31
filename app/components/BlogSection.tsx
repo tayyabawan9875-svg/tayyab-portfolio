@@ -4,17 +4,26 @@ import React from "react";
 import Link from "next/link";
 import { ArrowRight, Calendar, Newspaper, Sparkles, Tag } from "lucide-react";
 import {
-  columns,
   formatDate,
-  topicOf,
+  formatMonth,
+  labelOf,
+  monthsOf,
+  pictureOf,
   topics,
+  type Column,
   type TopicId,
 } from "@/app/data/columns";
 import { site } from "@/app/data/site";
 
-const totalWords = columns.reduce((sum, column) => sum + column.words, 0);
-
-const BlogSection: React.FC = () => {
+const BlogSection: React.FC<{ columns: Column[] }> = ({ columns }) => {
+  const totalWords = columns.reduce((sum, column) => sum + column.words, 0);
+  const months = monthsOf(columns);
+  const period =
+    months.length > 1
+      ? `Months, ${formatMonth(months[0])} to ${formatMonth(months[months.length - 1])}`
+      : months.length === 1
+        ? `Month, ${formatMonth(months[0])}`
+        : "Months";
   const [visiblePosts, setVisiblePosts] = React.useState(6);
   const [selectedCategory, setSelectedCategory] = React.useState<TopicId | null>(
     null,
@@ -101,7 +110,7 @@ const BlogSection: React.FC = () => {
               {/* Image */}
               <div className="relative overflow-hidden aspect-[16/10]">
                 <img
-                  src={`${topicOf(post).image}?w=800&h=500&fit=crop`}
+                  src={pictureOf(post, 800, 500)}
                   alt=""
                   loading="lazy"
                   className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -110,7 +119,7 @@ const BlogSection: React.FC = () => {
                 <div className="absolute top-4 left-4">
                   <span className="inline-flex items-center gap-1.5 rounded-full bg-[#021B2C]/90 backdrop-blur-sm px-3 py-1.5 text-xs font-medium text-white">
                     <Tag className="h-3 w-3" />
-                    {topicOf(post).title}
+                    {labelOf(post)}
                   </span>
                 </div>
                 <div className="absolute bottom-4 left-4 flex items-center gap-2 text-xs text-white/80">
@@ -122,7 +131,7 @@ const BlogSection: React.FC = () => {
               {/* Content */}
               <div className="flex flex-1 flex-col p-5 sm:p-6">
                 <h3 className="text-lg font-semibold text-[#021B2C] group-hover:text-[#021B2C] transition-colors line-clamp-2">
-                  <Link href={`/archive/${post.slug}`} className="hover:underline">
+                  <Link href={post.href} className="hover:underline">
                     {post.title}
                   </Link>
                 </h3>
@@ -146,7 +155,7 @@ const BlogSection: React.FC = () => {
                     </p>
                   </div>
                   <Link
-                    href={`/archive/${post.slug}`}
+                    href={post.href}
                     aria-label={`Read ${post.title}`}
                     className="inline-flex items-center justify-center rounded-full bg-[#021B2C]/10 p-2 text-[#021B2C] hover:bg-[#021B2C] hover:text-white transition-all duration-300"
                   >
@@ -190,8 +199,8 @@ const BlogSection: React.FC = () => {
             <div className="text-xs text-gray-500">Words</div>
           </div>
           <div className="bg-white rounded-xl p-4 text-center ring-1 ring-gray-100">
-            <div className="text-2xl font-bold text-[#021B2C]">3</div>
-            <div className="text-xs text-gray-500">Months, July to September 2026</div>
+            <div className="text-2xl font-bold text-[#021B2C]">{months.length}</div>
+            <div className="text-xs text-gray-500">{period}</div>
           </div>
         </div>
       </div>

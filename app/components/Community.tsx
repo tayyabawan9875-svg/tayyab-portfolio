@@ -1,8 +1,7 @@
 import { BookOpenText } from "lucide-react";
-import { columns } from "@/app/data/columns";
 import Link from "next/link";
 
-export default function Community() {
+export default function Community({ total }: { total: number }) {
   return (
     <section className="bg-[#f5f5f5] py-16 sm:py-24 lg:py-30 px-4 sm:px-6 lg:px-8">
       <div className="max-w-7xl mx-auto grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
@@ -46,7 +45,7 @@ export default function Community() {
 
             <div className="flex flex-col md:flex-row items-center gap-2">
               <h3 className="font-bold text-2xl text-[#111827] whitespace-nowrap">
-                {columns.length}
+                {total}
               </h3>
               <p className="text-gray-600 text-sm font-light leading-tight whitespace-nowrap sm:text-base">
                 Columns Written

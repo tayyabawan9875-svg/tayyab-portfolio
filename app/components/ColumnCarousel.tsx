@@ -4,7 +4,7 @@ import React, { useState, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { BookOpen, ChevronLeft, ChevronRight, Clock, Star } from "lucide-react";
-import { formatDate, topicOf, type Column } from "@/app/data/columns";
+import { formatDate, pictureOf, type Column } from "@/app/data/columns";
 
 interface ColumnCarouselProps {
   columns: Column[];
@@ -41,7 +41,7 @@ const ColumnCarousel: React.FC<ColumnCarouselProps> = ({ columns }) => {
 
   // A side card comes to the front first; the front card opens its column.
   const handleCardClick = (index: number) => {
-    if (index === currentIndex) router.push(`/archive/${columns[index].slug}`);
+    if (index === currentIndex) router.push(columns[index].href);
     else setCurrentIndex(index);
   };
 
@@ -155,7 +155,7 @@ const ColumnCarousel: React.FC<ColumnCarouselProps> = ({ columns }) => {
                     <div className="relative w-full h-full">
                       {/* Topic image */}
                       <img
-                        src={`${topicOf(column).image}?w=600&h=900&fit=crop`}
+                        src={pictureOf(column, 600, 900)}
                         alt=""
                         className="h-full w-full object-cover"
                       />
@@ -263,7 +263,7 @@ const ColumnCarousel: React.FC<ColumnCarouselProps> = ({ columns }) => {
                 Read:
               </span>
               <Link
-                href={`/archive/${columns[currentIndex].slug}`}
+                href={columns[currentIndex].href}
                 className="text-xs sm:text-sm font-semibold text-[#021B2C] truncate max-w-[210px] sm:max-w-none hover:underline"
               >
                 {columns[currentIndex].title}

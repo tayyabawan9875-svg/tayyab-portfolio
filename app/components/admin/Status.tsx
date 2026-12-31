@@ -13,7 +13,7 @@ export default function Status({ opinion }: { opinion: OpinionSummary }) {
       <span className={`rounded px-2 py-0.5 text-xs font-semibold ${look}`}>{label}</span>
       {opinion.archived && (
         <span className="rounded bg-[#e3eaf6] px-2 py-0.5 text-xs font-semibold text-[#27457a]">
-          Archived
+          Archive
         </span>
       )}
     </span>

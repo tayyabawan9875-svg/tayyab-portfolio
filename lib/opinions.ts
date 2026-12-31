@@ -3,8 +3,16 @@ import "server-only";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { connection } from "next/server";
 import { cache } from "react";
+import { topicForCategory, type Column } from "@/app/data/columns";
 import { site } from "@/app/data/site";
-import type { Author, Category, Opinion, OpinionSummary } from "./opinion-types";
+import {
+  articlePath,
+  type Author,
+  type Category,
+  type Opinion,
+  type OpinionSummary,
+} from "./opinion-types";
+import { dayInPakistan } from "./format";
 import { emptyDoc, type RichNode } from "./rich-text";
 import { isSupabaseConfigured } from "./supabase/config";
 import { createPublicClient } from "./supabase/server";
@@ -12,7 +20,7 @@ import { createPublicClient } from "./supabase/server";
 export const PAGE_SIZE = 9;
 
 const summaryColumns =
-  "id,title,excerpt,slug,author_name,author_image,featured_image,category_id,status,archived,featured,reading_time,published_at,created_at,updated_at";
+  "id,title,excerpt,slug,author_name,author_image,featured_image,category_id,status,archived,featured,reading_time,word_count,published_at,created_at,updated_at";
 const fullColumns = `${summaryColumns},content,image_caption,image_credit,seo_title,meta_description,social_image`;
 
 type Row = Record<string, unknown>;
@@ -44,6 +52,7 @@ function toSummary(row: Row, categories: Category[]): OpinionSummary {
     archived: row.archived as boolean,
     featured: row.featured as boolean,
     readingTime: row.reading_time as number,
+    words: row.word_count as number,
     publishedAt: row.published_at as string | null,
     createdAt: row.created_at as string,
     updatedAt: row.updated_at as string,
@@ -167,33 +176,67 @@ export const getOpinion = cache(async (slug: string) => {
   return data ? toOpinion(data as unknown as Row, await getCategories()) : null;
 });
 
+/** From the same place (Opinion or Archive), the same category first. */
 export async function getRelatedOpinions(opinion: Opinion, limit = 3) {
-  const same = opinion.category
-    ? (await listOpinions({ category: opinion.category.slug, excludeId: opinion.id, limit })).items
-    : [];
-  if (same.length >= limit) return same;
-  const { items } = await listOpinions({ excludeId: opinion.id, limit: limit * 2 });
-  const extra = items.filter((item) => !same.some((other) => other.id === item.id));
-  return [...same, ...extra].slice(0, limit);
-}
-
-export async function listArchivedOpinions() {
-  if (!isSupabaseConfigured) return [];
-  await connection();
-  const { data, error } = await live(summaryColumns)
-    .eq("archived", true)
-    .order("published_at", { ascending: false });
-  fail("archived opinions", error);
+  const base = () =>
+    live(summaryColumns)
+      .eq("archived", opinion.archived)
+      .neq("id", opinion.id)
+      .order("published_at", { ascending: false })
+      .limit(limit);
+  const [same, latest] = await Promise.all([
+    opinion.category ? base().eq("category_id", opinion.category.id) : null,
+    base(),
+  ]);
+  fail("related articles", same?.error ?? latest.error);
+  const rows = [...(same?.data ?? []), ...(latest.data ?? [])] as unknown as Row[];
   const categories = await getCategories();
-  return ((data ?? []) as unknown as Row[]).map((row) => toSummary(row, categories));
+  return [...new Map(rows.map((row) => [row.id, row])).values()]
+    .slice(0, limit)
+    .map((row) => toSummary(row, categories));
 }
 
-export async function listOpinionAddresses() {
+/** Every live article, newest first, in the short form used by the home page,
+ *  the Archive and the sitemap. */
+export const getColumns = cache(async (): Promise<Column[]> => {
   if (!isSupabaseConfigured) return [];
   await connection();
-  const { data, error } = await live("slug,updated_at");
-  fail("article addresses", error);
-  return (data ?? []) as unknown as { slug: string; updated_at: string }[];
+  const [categories, { data, error }] = await Promise.all([
+    getCategories(),
+    live(summaryColumns).order("published_at", { ascending: false }),
+  ]);
+  fail("articles", error);
+  return ((data ?? []) as unknown as Row[]).map((row) => {
+    const item = toSummary(row, categories);
+    return {
+      id: item.id,
+      slug: item.slug,
+      href: articlePath(item),
+      archived: item.archived,
+      featured: item.featured,
+      title: item.title,
+      excerpt: item.excerpt,
+      date: dayInPakistan(item.publishedAt!),
+      category: item.category?.name ?? "Other",
+      topic: topicForCategory(item.category?.slug),
+      image: item.featuredImage,
+      words: item.words,
+      minutes: item.readingTime,
+      updatedAt: item.updatedAt,
+    };
+  });
+});
+
+/** For pages that have plenty to show without the articles, such as Home. */
+export async function getColumnsOrNone() {
+  // Outside the try block: this is how Next.js learns the page is dynamic.
+  await connection();
+  try {
+    return await getColumns();
+  } catch (error) {
+    console.error(error);
+    return [];
+  }
 }
 
 // ---- admin: reads as the signed-in administrator ---------------------------

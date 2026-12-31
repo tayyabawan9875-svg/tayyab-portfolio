@@ -6,12 +6,12 @@ import { buttonClass, inputClass } from "@/app/components/admin/button-class";
 import { requireAdmin } from "@/lib/auth";
 import { adminListOpinions, loadCategories } from "@/lib/opinions";
 
-export const metadata: Metadata = { title: "Opinions" };
+export const metadata: Metadata = { title: "Articles" };
 
 const headings: Record<string, string> = {
-  published: "Published",
+  published: "Opinion page",
   draft: "Drafts",
-  archived: "Archived",
+  archived: "Archive page",
 };
 
 export default async function OpinionsPage({
@@ -31,10 +31,10 @@ export default async function OpinionsPage({
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-2xl font-bold">{headings[status] ?? "All opinions"}</h1>
-        <Link href="/admin/opinions/new" className={buttonClass()}>
+        <h1 className="text-2xl font-bold">{headings[status] ?? "All articles"}</h1>
+        <Link href={`/admin/opinions/new${status === "archived" ? "?to=archive" : ""}`} className={buttonClass()}>
           <SquarePen aria-hidden="true" />
-          Create Opinion
+          {status === "archived" ? "Add to Archive" : "Create Article"}
         </Link>
       </div>
       {/* The key resets the fields when the sidebar changes the filters. */}
@@ -54,10 +54,10 @@ export default async function OpinionsPage({
           ))}
         </select>
         <select name="status" defaultValue={status} aria-label="Status" className={inputClass}>
-          <option value="">Every status</option>
-          <option value="published">Published</option>
+          <option value="">Every page</option>
+          <option value="published">Opinion page</option>
           <option value="draft">Drafts</option>
-          <option value="archived">Archived</option>
+          <option value="archived">Archive page</option>
         </select>
         <button type="submit" className={buttonClass("outline", "h-auto min-h-11")}>
           Apply

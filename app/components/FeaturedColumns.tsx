@@ -1,11 +1,14 @@
 import { ArrowRight, BookOpen } from "lucide-react";
 import Link from "next/link";
-import { columnById, topicOf } from "@/app/data/columns";
+import { labelOf, type Column } from "@/app/data/columns";
 
-const lead = columnById(75);
-const items = [columnById(68), columnById(88), columnById(76)];
-
-const FeaturedColumns = () => {
+/** Articles marked as featured in the admin portal, then the newest ones. */
+const FeaturedColumns = ({ columns }: { columns: Column[] }) => {
+  const [lead, ...items] = [
+    ...columns.filter((column) => column.featured),
+    ...columns.filter((column) => !column.featured),
+  ].slice(0, 4);
+  if (!lead) return null;
   return (
     <div className="w-full bg-gray-100 py-10 sm:py-16 lg:py-20 px-4 sm:px-6 lg:px-10 rounded-2xl">
       <div className="flex flex-col lg:flex-row gap-10 lg:gap-12">
@@ -17,10 +20,10 @@ const FeaturedColumns = () => {
           />
 
           <Link
-            href={`/archive/${lead.slug}`}
+            href={lead.href}
             className="absolute hover:border-1 border-[#021B2C] -bottom-7 z-50 md:bottom-28 left-4 md:left-24 bg-white rounded-2xl shadow-lg p-4 sm:p-6 w-[85%] sm:w-[70%]">
             <div className="text-xs font-bold text-white bg-[#021B2C] hover:text-white hover:bg-[#021B2C]  tracking-widest uppercase mb-2 inline-block w-auto rounded-md px-3 py-2">
-              {topicOf(lead).title}
+              {labelOf(lead)}
             </div>
             <h3 className="text-base sm:text-lg font-semibold text-gray-900">
               {lead.title}
@@ -50,13 +53,13 @@ const FeaturedColumns = () => {
                 return (
                   <Link
                     key={item.id}
-                    href={`/archive/${item.slug}`}
+                    href={item.href}
                     className="block bg-white hover:border-1  border-[#021B2C] rounded-2xl p-4 sm:p-6  w-[85%] sm:w-[100%] shadow-sm hover:shadow-md transition"
                   >
                     <span
                       className={`text-xs uppercase px-3 py-1 rounded-full inline-block ${tagColors[i]}`}
                     >
-                      {topicOf(item).title}
+                      {labelOf(item)}
                     </span>
 
                     <p className="mt-3 font-medium  text-gray-900 text-md sm:text-base">

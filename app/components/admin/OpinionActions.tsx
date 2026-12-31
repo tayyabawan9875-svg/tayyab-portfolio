@@ -17,14 +17,14 @@ const dialogs: Record<
 > = {
   publish: {
     title: "Publish this article?",
-    description: "It will appear on the Opinion page straight away.",
+    description: "Readers will be able to open it straight away.",
     action: "Publish",
     done: "Article published.",
   },
   republish: {
     title: "Republish with today's date?",
     description:
-      "The original publication date is replaced with the current date and time, and the article moves to the top of the Opinion page. The old date cannot be brought back.",
+      "The original publication date is replaced with the current date and time, and the article moves to the top of its page. The old date cannot be brought back.",
     action: "Republish",
     done: "Article republished with a new date.",
   },
@@ -43,10 +43,10 @@ const dialogs: Record<
     done: "Article successfully moved to Archive.",
   },
   restore: {
-    title: "Restore to Opinion",
-    description: "It will leave the Archive. If it is published, it appears on the Opinion page again.",
-    action: "Restore to Opinion",
-    done: "Article restored to Opinion.",
+    title: "Move to Opinion",
+    description: "It will leave the Archive. If it is published, it appears on the Opinion page, placed by its publication date.",
+    action: "Move to Opinion",
+    done: "Article moved to Opinion.",
   },
   delete: {
     title: "Delete this article forever?",
@@ -117,14 +117,14 @@ export default function OpinionActions({ opinion }: { opinion: OpinionSummary })
                 Unpublish
               </DropdownMenu.Item>
             )}
-            {opinion.publishedAt && !opinion.archived && !isScheduled(opinion) && (
+            {opinion.publishedAt && !isScheduled(opinion) && (
               <DropdownMenu.Item className={item} onSelect={() => choose("republish")}>
                 Republish with today&apos;s date
               </DropdownMenu.Item>
             )}
             {opinion.archived ? (
               <DropdownMenu.Item className={item} onSelect={() => choose("restore")}>
-                Restore to Opinion
+                Move to Opinion
               </DropdownMenu.Item>
             ) : (
               <DropdownMenu.Item className={item} onSelect={() => choose("archive")}>

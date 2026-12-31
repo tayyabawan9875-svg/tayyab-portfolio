@@ -6,54 +6,40 @@ import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import { ArrowRight, Mail, X } from "lucide-react";
 import {
-  columnsIn,
   formatDate,
   getTopic,
+  labelOf,
   topics,
+  type Column,
+  type TopicId,
 } from "@/app/data/columns";
-import { formatDay } from "@/lib/format";
 import { topicIcons } from "./topicIcons";
-
-export type ArchiveItem = {
-  id: string;
-  href: string;
-  title: string;
-  excerpt: string;
-  category: string;
-  date: string;
-  minutes: number;
-  image: string | null;
-};
 
 const PAGE = 12;
 const field =
   "w-full border border-gray-300 rounded-lg p-3 bg-white text-black text-base";
 
-/** Every archived article in one list: the columns, and anything moved here
- *  from Opinion. */
-function ArchiveList({ items }: { items: ArchiveItem[] }) {
+/** Every archived article in one list. The items arrive newest first. */
+function ArchiveList({ items }: { items: Column[] }) {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("");
   const [oldestFirst, setOldestFirst] = useState(false);
   const [visible, setVisible] = useState(PAGE);
 
   const categories = useMemo(
-    () => [...new Set(items.map((item) => item.category))].sort(),
+    () => [...new Set(items.map(labelOf))].sort(),
     [items],
   );
   const results = useMemo(() => {
     const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-    return items
-      .filter((item) => {
-        const text = `${item.title} ${item.excerpt} ${item.category}`.toLowerCase();
+    const found = items.filter((item) => {
+        const text = `${item.title} ${item.excerpt} ${labelOf(item)}`.toLowerCase();
         return (
-          (!category || item.category === category) &&
+          (!category || labelOf(item) === category) &&
           words.every((word) => text.includes(word))
         );
-      })
-      .sort((a, b) =>
-        oldestFirst ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date),
-      );
+      });
+    return oldestFirst ? found.reverse() : found;
   }, [items, query, category, oldestFirst]);
 
   return (
@@ -106,7 +92,7 @@ function ArchiveList({ items }: { items: ArchiveItem[] }) {
             <Link href={item.href} className="group flex items-start gap-5 py-5">
               <span className="min-w-0 flex-1">
                 <span className="block text-sm font-semibold text-gray-600">
-                  {item.category}
+                  {labelOf(item)}
                 </span>
                 <span
                   dir="auto"
@@ -118,7 +104,7 @@ function ArchiveList({ items }: { items: ArchiveItem[] }) {
                   {item.excerpt}
                 </span>
                 <span className="mt-2 block text-sm text-gray-500">
-                  {formatDay(item.date)} · {item.minutes} min read
+                  {formatDate(item.date)} · {item.minutes} min read
                 </span>
               </span>
               {item.image && (
@@ -154,7 +140,8 @@ function ArchiveList({ items }: { items: ArchiveItem[] }) {
   );
 }
 
-export default function ArchiveBrowser({ items }: { items: ArchiveItem[] }) {
+export default function ArchiveBrowser({ items }: { items: Column[] }) {
+  const columnsIn = (id: TopicId) => items.filter((item) => item.topic === id);
   const topic = getTopic(useSearchParams().get("topic"));
   const list = topic ? columnsIn(topic.id) : [];
   const Icon = topic ? topicIcons[topic.id] : null;
@@ -224,7 +211,7 @@ export default function ArchiveBrowser({ items }: { items: ArchiveItem[] }) {
               {list.map((column) => (
                 <li key={column.id}>
                   <Link
-                    href={`/archive/${column.slug}`}
+                    href={column.href}
                     className="block h-full bg-gray-50 p-4 rounded-lg border border-gray-200 hover:border-[#021B2C] transition"
                   >
                     <span className="block font-semibold text-gray-900">

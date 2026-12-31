@@ -6,7 +6,7 @@ import { redirect } from "next/navigation";
 import { getAdmin } from "@/lib/auth";
 import { slugify } from "@/lib/format";
 import type { OpinionInput } from "@/lib/opinion-types";
-import { cleanDoc, docImages, docText, isWebUrl, readingMinutes } from "@/lib/rich-text";
+import { cleanDoc, countWords, docImages, docText, isWebUrl, readingMinutes } from "@/lib/rich-text";
 import { isSupabaseConfigured, MEDIA_BUCKET, supabaseUrl } from "@/lib/supabase/config";
 import { createPublicClient, createSessionClient } from "@/lib/supabase/server";
 
@@ -29,10 +29,11 @@ function dbError(error: { code?: string; message: string }): Failure {
   return fail("The change could not be saved. Please try again.");
 }
 
-/** Only the pages that read the database. The column pages are never touched. */
+/** Every page that shows articles or the author. */
 function refresh() {
-  for (const path of ["/opinion", "/archive", "/about"]) revalidatePath(path);
+  for (const path of ["/", "/opinion", "/archive", "/about"]) revalidatePath(path);
   revalidatePath("/(site)/opinion/[slug]", "page");
+  revalidatePath("/(site)/archive/[slug]", "page");
   revalidatePath("/admin", "layout");
 }
 const isId = (id: unknown): id is string => typeof id === "string" && /^[0-9a-f-]{36}$/i.test(id);
@@ -198,12 +199,14 @@ export async function saveOpinion(
     featured_image: featuredImage,
     image_caption: text(input.imageCaption, 300),
     image_credit: text(input.imageCredit, 150),
+    archived: input.archived === true,
     featured: input.featured === true,
     seo_title: text(input.seoTitle, 120),
     meta_description: text(input.metaDescription, 320),
     social_image: socialImage,
     images: [...new Set([authorImage, featuredImage, socialImage, ...docImages(content)].filter((url) => !!url))],
     reading_time: readingMinutes(plain),
+    word_count: countWords(plain),
     ...(intent === "publish" && {
       status: "published",
       published_at: publishedAt ?? new Date().toISOString(),

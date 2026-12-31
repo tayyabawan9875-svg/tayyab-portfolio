@@ -1,5 +1,5 @@
 import Image from "next/image";
-import { formatDay, formatTime } from "@/lib/format";
+import { formatDay, formatTime, hasTime } from "@/lib/format";
 import type { Author } from "@/lib/opinion-types";
 
 export function AuthorAvatar({ author, size }: { author: Author; size: number }) {
@@ -48,7 +48,8 @@ export default function Byline({
         <p>
           {publishedAt ? (
             <time dateTime={publishedAt}>
-              {formatDay(publishedAt)}, {formatTime(publishedAt)}
+              {formatDay(publishedAt)}
+              {hasTime(publishedAt) && `, ${formatTime(publishedAt)}`}
             </time>
           ) : (
             "Not published yet"

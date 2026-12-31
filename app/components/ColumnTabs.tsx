@@ -1,13 +1,13 @@
 "use client";
 import { useState } from "react";
-import { topics, columnsIn, type TopicId } from "@/app/data/columns";
+import { topics, type Column, type TopicId } from "@/app/data/columns";
 import ColumnCarousel from "./ColumnCarousel";
 import { topicIcons } from "./topicIcons";
 
-export default function ColumnTabs() {
+export default function ColumnTabs({ columns }: { columns: Column[] }) {
   const [activeTab, setActiveTab] = useState<TopicId>(topics[0].id);
 
-  const currentColumns = columnsIn(activeTab).slice(0, 7);
+  const currentColumns = columns.filter((column) => column.topic === activeTab).slice(0, 7);
 
   return (
     <section className="py-16 sm:py-24 relative bg-[#F5F5F5] overflow-hidden">
@@ -53,7 +53,11 @@ export default function ColumnTabs() {
 
         {/* Single Carousel Section - Renders only one carousel */}
         <div className="mt-12">
-          <ColumnCarousel key={activeTab} columns={currentColumns} />
+          {currentColumns.length > 0 ? (
+            <ColumnCarousel key={activeTab} columns={currentColumns} />
+          ) : (
+            <p className="py-16 text-center text-gray-600">No columns on this topic yet.</p>
+          )}
         </div>
       </div>
     </section>

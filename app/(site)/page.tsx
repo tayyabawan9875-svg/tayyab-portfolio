@@ -9,19 +9,21 @@ import FeaturedColumns from "@/app/components/FeaturedColumns";
 import GetInTouch from "@/app/components/GetInTouch";
 import Hero from "@/app/components/Hero";
 import TopicsCarousel from "@/app/components/TopicsCarousel";
+import { getColumnsOrNone } from "@/lib/opinions";
 
-export default function Home() {
+export default async function Home() {
+  const columns = await getColumnsOrNone();
   return (
     <>
       <Hero />
-      <Community />
+      <Community total={columns.length} />
       <TopicsCarousel />
-      <FeaturedColumns />
-      <ColumnFinder />
-      <CardStack />
+      <FeaturedColumns columns={columns} />
+      <ColumnFinder columns={columns} />
+      <CardStack total={columns.length} />
       <AboutTeaser />
-      <ColumnTabs />
-      <BlogSection />
+      <ColumnTabs columns={columns} />
+      <BlogSection columns={columns} />
       <GetInTouch />
       <FAQ />
     </>

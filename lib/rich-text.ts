@@ -21,6 +21,10 @@ const containers = new Set([
   "listItem",
   "blockquote",
   "pullQuote",
+  "table",
+  "tableRow",
+  "tableHeader",
+  "tableCell",
 ]);
 const simpleMarks = new Set(["bold", "italic", "underline", "strike"]);
 const alignments = new Set(["left", "center", "right", "justify"]);
@@ -80,6 +84,11 @@ function cleanNode(node: RichNode, depth: number): RichNode[] {
     const start = Number(node.attrs?.start);
     if (Number.isInteger(start) && start > 1) attrs.start = start;
   }
+  if (node.type === "tableHeader" || node.type === "tableCell")
+    for (const key of ["colspan", "rowspan"]) {
+      const span = Number(node.attrs?.[key]);
+      if (Number.isInteger(span) && span > 1 && span <= 20) attrs[key] = span;
+    }
   if (
     (node.type === "paragraph" || node.type === "heading") &&
     alignments.has(String(node.attrs?.textAlign))
@@ -113,5 +122,6 @@ export function docImages(node: RichNode): string[] {
   return (node.content ?? []).flatMap(docImages);
 }
 
-export const readingMinutes = (text: string) =>
-  Math.max(1, Math.ceil(text.split(/\s+/).filter(Boolean).length / 220));
+export const countWords = (text: string) => text.split(/\s+/).filter(Boolean).length;
+
+export const readingMinutes = (text: string) => Math.max(1, Math.ceil(countWords(text) / 220));

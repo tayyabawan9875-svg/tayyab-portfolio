@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { articleAuthor, type Author, type OpinionSummary } from "@/lib/opinion-types";
+import { articleAuthor, articlePath, type Author, type OpinionSummary } from "@/lib/opinion-types";
 import Byline from "./Byline";
 
 export function OpinionImage({
@@ -44,7 +44,7 @@ export default function OpinionCard({
   opinion: OpinionSummary;
   author: Author;
 }) {
-  const href = `/opinion/${opinion.slug}`;
+  const href = articlePath(opinion);
   return (
     <article className="group row-span-5 grid grid-rows-subgrid gap-y-0 border-t border-[#dde3e8] pt-6">
       <Byline

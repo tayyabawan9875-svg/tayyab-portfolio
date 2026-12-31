@@ -28,11 +28,11 @@ import {
 
 const links = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/admin/opinions", label: "All Opinions", icon: Files },
-  { href: "/admin/opinions/new", label: "Create New Opinion", icon: SquarePen },
-  { href: "/admin/opinions?status=published", label: "Published", icon: CheckCircle2 },
+  { href: "/admin/opinions", label: "All Articles", icon: Files },
+  { href: "/admin/opinions/new", label: "Create New Article", icon: SquarePen },
+  { href: "/admin/opinions?status=published", label: "Opinion Page", icon: CheckCircle2 },
   { href: "/admin/opinions?status=draft", label: "Drafts", icon: FilePenLine },
-  { href: "/admin/opinions?status=archived", label: "Archived", icon: Archive },
+  { href: "/admin/opinions?status=archived", label: "Archive Page", icon: Archive },
   { href: "/admin/categories", label: "Categories", icon: Tags },
   { href: "/admin/profile", label: "Author Profile", icon: UserRound },
   { href: "/admin/settings", label: "Settings", icon: Settings },

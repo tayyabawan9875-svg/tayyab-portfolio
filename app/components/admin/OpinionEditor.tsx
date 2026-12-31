@@ -9,6 +9,7 @@ import { saveCategory, saveOpinion, type SaveIntent } from "@/app/admin/actions"
 import ArticleView from "@/app/components/opinion/ArticleView";
 import { formatStamp, slugify } from "@/lib/format";
 import {
+  articlePath,
   isScheduled,
   type Author,
   type Category,
@@ -36,10 +37,13 @@ export default function OpinionEditor({
   opinion,
   author,
   categories: initialCategories,
+  startArchived = false,
 }: {
   opinion?: Opinion;
   author: Author;
   categories: Category[];
+  /** For a new article: begin with Archive chosen. */
+  startArchived?: boolean;
 }) {
   const router = useRouter();
   const notify = useNotify();
@@ -56,6 +60,7 @@ export default function OpinionEditor({
     featuredImage: opinion?.featuredImage ?? null,
     imageCaption: opinion?.imageCaption ?? "",
     imageCredit: opinion?.imageCredit ?? "",
+    archived: opinion?.archived ?? startArchived,
     featured: opinion?.featured ?? false,
     seoTitle: opinion?.seoTitle ?? "",
     metaDescription: opinion?.metaDescription ?? "",
@@ -119,7 +124,10 @@ export default function OpinionEditor({
     else router.refresh();
 
     const later = isScheduled({ status, publishedAt });
-    const link = { href: `/opinion/${result.slug}`, label: "View article" };
+    const link = {
+      href: articlePath({ slug: result.slug, archived: sent.archived }),
+      label: "View article",
+    };
     if (intent === "draft") notify("Draft saved.");
     else if (later) notify(`Article scheduled for ${formatStamp(publishedAt!)} PKT.`);
     else if (intent === "publish") notify("Article published.", { link });
@@ -143,7 +151,7 @@ export default function OpinionEditor({
     <div>
       <div className="mb-6 flex flex-wrap items-center gap-3">
         <div className="mr-auto">
-          <h1 className="text-2xl font-bold">{saved ? "Edit opinion" : "Create new opinion"}</h1>
+          <h1 className="text-2xl font-bold">{saved ? "Edit article" : "Create new article"}</h1>
           <p role="status" className="mt-0.5 text-sm text-[#5d6b77]">
             {scheduled
               ? `Scheduled for ${formatStamp(saved.publishedAt!)} PKT`
@@ -262,7 +270,35 @@ export default function OpinionEditor({
             </Field>
           </Panel>
 
-          <Panel title="Category and placement">
+          <Panel title="Where to post">
+            <fieldset className="grid grid-cols-2 gap-2">
+              <legend className="sr-only">Where to post</legend>
+              {[
+                { value: false, label: "Opinion" },
+                { value: true, label: "Archive" },
+              ].map((option) => (
+                <label
+                  key={option.label}
+                  className="flex cursor-pointer items-center gap-2.5 rounded-md border border-[#c3ccd4] px-3 py-2.5 font-semibold has-checked:border-[#021B2C] has-checked:bg-[#e8eef4]"
+                >
+                  <input
+                    type="radio"
+                    name="place"
+                    checked={form.archived === option.value}
+                    onChange={() => set({ archived: option.value })}
+                    className="size-4 accent-[#021B2C]"
+                  />
+                  {option.label}
+                </label>
+              ))}
+            </fieldset>
+            <p className="text-[0.8125rem] text-[#5d6b77]">
+              An article shows on one of these pages. You can move it at any time, and links to it
+              keep working.
+            </p>
+          </Panel>
+
+          <Panel title="Category">
             <Field label="Category">
               <select
                 value={form.categoryId}
@@ -313,7 +349,8 @@ export default function OpinionEditor({
               <span>
                 Feature this article
                 <span className="block text-[0.8125rem] text-[#5d6b77]">
-                  The newest featured article leads the Opinion page.
+                  The newest featured article leads the Opinion page. Featured articles also show on the
+                  home page.
                 </span>
               </span>
             </label>
@@ -350,7 +387,7 @@ export default function OpinionEditor({
               hint={
                 addressFixed
                   ? "Fixed since the article was first published, so shared links keep working."
-                  : `${siteUrl}/opinion/${slug || "…"}`
+                  : `${siteUrl}${articlePath({ slug: slug || "…", archived: form.archived })}`
               }
             >
               <input
@@ -403,8 +440,8 @@ export default function OpinionEditor({
         title={confirming === "later" ? "Schedule this article" : "Publish this article?"}
         description={
           confirming === "later"
-            ? "It will appear on the Opinion page by itself at the time you choose, Pakistan time."
-            : "It will appear on the Opinion page straight away. Its publication date and web address are fixed from this moment."
+            ? `It will appear on the ${form.archived ? "Archive" : "Opinion"} page by itself at the time you choose, Pakistan time.`
+            : `It will appear on the ${form.archived ? "Archive" : "Opinion"} page straight away. Its publication date is set now.`
         }
         action={confirming === "later" ? "Schedule" : "Publish Now"}
         onConfirm={() =>

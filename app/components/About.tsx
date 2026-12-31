@@ -1,11 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import * as Icons from "lucide-react";
-import { columns, topics } from "@/app/data/columns";
+import { topics } from "@/app/data/columns";
 import { faqs, site } from "@/app/data/site";
 import type { Author } from "@/lib/opinion-types";
 
-export default function AboutPage({ author }: { author: Author }) {
+export default function AboutPage({ author, total }: { author: Author; total: number }) {
   const values = [
     {
       icon: Icons.Landmark,
@@ -219,7 +219,7 @@ export default function AboutPage({ author }: { author: Author }) {
               </p>
             </div>
             <div className="bg-white rounded-xl p-6 text-center shadow-sm border border-gray-200">
-              <p className="text-3xl font-bold text-[#021B2C]">{columns.length}</p>
+              <p className="text-3xl font-bold text-[#021B2C]">{total}</p>
               <p className="text-gray-600 text-sm font-medium">Columns Written</p>
             </div>
             <div className="bg-white rounded-xl p-6 text-center shadow-sm border border-gray-200">
@@ -349,7 +349,7 @@ export default function AboutPage({ author }: { author: Author }) {
               Read the columns
             </h2>
             <p className="text-gray-600 mb-6">
-              {columns.length} columns across {topics.length} topics, from
+              {total} columns across {topics.length} topics, from
               Pakistan&apos;s constitutional amendments to the changing world
               order. Each one can be read in full on this website.
             </p>

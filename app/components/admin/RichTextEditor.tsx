@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { EditorContent, useEditor, useEditorState, type Editor } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import TextAlign from "@tiptap/extension-text-align";
+import { TableKit } from "@tiptap/extension-table";
 import { Placeholder } from "@tiptap/extensions";
 import {
   AlignCenter,
@@ -23,6 +24,7 @@ import {
   Pilcrow,
   Quote,
   Redo2,
+  Table,
   TextQuote,
   Underline,
   Undo2,
@@ -112,7 +114,22 @@ const groups: Tool[][] = [
       active: (e) => e.isActive("pullQuote"),
     },
     { label: "Divider line", icon: Minus, run: (e) => e.chain().focus().setHorizontalRule().run() },
+    {
+      label: "Table",
+      icon: Table,
+      run: (e) => e.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(),
+      active: (e) => e.isActive("table"),
+      disabled: (e) => e.isActive("table"),
+    },
   ],
+];
+
+const tableTools: { label: string; run: (editor: Editor) => void }[] = [
+  { label: "Add row", run: (e) => e.chain().focus().addRowAfter().run() },
+  { label: "Add column", run: (e) => e.chain().focus().addColumnAfter().run() },
+  { label: "Delete row", run: (e) => e.chain().focus().deleteRow().run() },
+  { label: "Delete column", run: (e) => e.chain().focus().deleteColumn().run() },
+  { label: "Delete table", run: (e) => e.chain().focus().deleteTable().run() },
 ];
 
 const toolClass =
@@ -168,6 +185,7 @@ export default function RichTextEditor({
       }),
       TextAlign.configure({ types: ["heading", "paragraph"] }),
       Placeholder.configure({ placeholder: "Write your article here…" }),
+      TableKit.configure({ table: { resizable: false } }),
       PullQuote,
       Figure,
     ],
@@ -285,6 +303,21 @@ export default function RichTextEditor({
         <span role="status" className="px-2 text-sm text-[#5d6b77]">
           {uploading ? "Uploading image…" : ""}
         </span>
+        {editor.isActive("table") && (
+          <div className="flex w-full flex-wrap gap-1 border-t border-[#dbe1e6] p-1.5">
+            {tableTools.map(({ label, run }) => (
+              <button
+                key={label}
+                type="button"
+                onMouseDown={(e) => e.preventDefault()}
+                onClick={() => run(editor)}
+                className={buttonClass("quiet", "px-2.5")}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
         {link !== null && (
           <div className="flex w-full gap-2 border-t border-[#dbe1e6] p-1.5 pt-2.5">
             <input

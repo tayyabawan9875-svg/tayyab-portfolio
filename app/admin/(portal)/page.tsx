@@ -17,9 +17,9 @@ export default async function DashboardPage() {
   const count = (test: (item: (typeof updated)[number]) => boolean) => updated.filter(test).length;
 
   const stats = [
-    { label: "Total Opinions", value: updated.length, href: "/admin/opinions" },
+    { label: "Total Articles", value: updated.length, href: "/admin/opinions" },
     {
-      label: "Published Opinions",
+      label: "On Opinion Page",
       value: count((item) => item.status === "published" && !item.archived),
       href: "/admin/opinions?status=published",
     },
@@ -29,7 +29,7 @@ export default async function DashboardPage() {
       href: "/admin/opinions?status=draft",
     },
     {
-      label: "Archived Articles",
+      label: "On Archive Page",
       value: count((item) => item.archived),
       href: "/admin/opinions?status=archived",
     },
@@ -41,7 +41,7 @@ export default async function DashboardPage() {
         <h1 className="text-2xl font-bold">Dashboard</h1>
         <Link href="/admin/opinions/new" className={buttonClass()}>
           <SquarePen aria-hidden="true" />
-          Create Opinion
+          Create Article
         </Link>
       </div>
       <ul className="mt-6 grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-[#dbe1e6] bg-[#dbe1e6] lg:grid-cols-4">

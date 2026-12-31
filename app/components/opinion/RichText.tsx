@@ -77,6 +77,28 @@ function renderNode(node: RichNode): ReactNode {
           {children}
         </aside>
       );
+    case "table":
+      return (
+        <div className="article-table" tabIndex={0} role="region" aria-label="Table">
+          <table dir="auto">
+            <tbody>{children}</tbody>
+          </table>
+        </div>
+      );
+    case "tableRow":
+      return <tr>{children}</tr>;
+    case "tableHeader":
+      return (
+        <th colSpan={Number(node.attrs?.colspan ?? 1)} rowSpan={Number(node.attrs?.rowspan ?? 1)}>
+          {children}
+        </th>
+      );
+    case "tableCell":
+      return (
+        <td colSpan={Number(node.attrs?.colspan ?? 1)} rowSpan={Number(node.attrs?.rowspan ?? 1)}>
+          {children}
+        </td>
+      );
     case "figure": {
       const { src, alt, caption, width, height } = node.attrs ?? {};
       return (

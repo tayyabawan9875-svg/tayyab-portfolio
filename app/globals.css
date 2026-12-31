@@ -211,6 +211,28 @@
   margin: 3rem auto;
   border-color: #c3ccd4;
 }
+.article-body .article-table {
+  overflow-x: auto;
+}
+.article-body table {
+  width: 100%;
+  min-width: 34rem;
+  border-collapse: collapse;
+  font-family: var(--font-interface);
+  font-size: 0.9375rem;
+  line-height: 1.55;
+}
+.article-body :is(th, td) {
+  padding: 0.625rem 0.875rem;
+  border: 1px solid #dde3e8;
+  text-align: start;
+  vertical-align: top;
+}
+.article-body th {
+  background: #eef2f5;
+  color: #021b2c;
+  font-weight: 600;
+}
 .article-body figure {
   margin-block: 2.5rem;
 }

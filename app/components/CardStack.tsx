@@ -5,7 +5,6 @@ import { ChevronLeft, ChevronRight, RefreshCw, Check } from "lucide-react";
 
 import { GraduationCap, PenLine, Presentation } from "lucide-react";
 import Link from "next/link";
-import { columns } from "@/app/data/columns";
 
 const cards = [
   {
@@ -27,7 +26,7 @@ const cards = [
   },
   {
     id: 1,
-    badge: `${columns.length} Columns`,
+    badge: "Columns",
     title: "Analytical Writing",
     description:
       "Analytical and informative writing on Pakistan's political landscape, constitutional matters, historical developments, governance, and international affairs.",
@@ -272,7 +271,7 @@ function Card({
   );
 }
 
-export default function CardStack() {
+export default function CardStack({ total }: { total: number }) {
   const [current, setCurrent] = useState(0);
   const [flipped, setFlipped] = useState<Record<number, boolean>>({});
 
@@ -375,7 +374,7 @@ export default function CardStack() {
               return (
                 <Card
                   key={card.id}
-                  card={card}
+                  card={card.badge === "Columns" && total ? { ...card, badge: `${total} Columns` } : card}
                   diff={diff}
                   flipped={!!flipped[i]}
                   onFlip={() => setFlipped((f) => ({ ...f, [i]: !f[i] }))}

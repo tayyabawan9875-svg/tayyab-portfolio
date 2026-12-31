@@ -3,20 +3,16 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import {
-  columns,
   formatDate,
-  topicOf,
+  formatMonth,
+  labelOf,
+  monthsOf,
   topics,
   type Column,
 } from "@/app/data/columns";
 
-const months = [
-  { value: "2026-07", label: "July 2026" },
-  { value: "2026-08", label: "August 2026" },
-  { value: "2026-09", label: "September 2026" },
-];
-
-export default function ColumnFinder() {
+export default function ColumnFinder({ columns }: { columns: Column[] }) {
+  const months = useMemo(() => monthsOf(columns), [columns]);
   const [keyword, setKeyword] = useState("");
   const [topic, setTopic] = useState("");
   const [month, setMonth] = useState("");
@@ -29,7 +25,7 @@ export default function ColumnFinder() {
     const words = keyword.toLowerCase().split(/\s+/).filter(Boolean);
     const found = columns.filter((column) => {
       const text =
-        `${column.title} ${column.excerpt} ${topicOf(column).title}`.toLowerCase();
+        `${column.title} ${column.excerpt} ${labelOf(column)}`.toLowerCase();
       return (
         words.every((word) => text.includes(word)) &&
         (!topic || column.topic === topic) &&
@@ -47,6 +43,10 @@ export default function ColumnFinder() {
           label: item.title,
           value: results.filter((column) => column.topic === item.id).length,
         }))
+        .concat({
+          label: "Other",
+          value: results.filter((column) => !column.topic).length,
+        })
         .filter((item) => item.value > 0),
     [results],
   );
@@ -136,8 +136,8 @@ export default function ColumnFinder() {
                   >
                     <option value="">Any month</option>
                     {months.map((item) => (
-                      <option key={item.value} value={item.value}>
-                        {item.label}
+                      <option key={item} value={item}>
+                        {formatMonth(item)}
                       </option>
                     ))}
                   </select>
@@ -218,7 +218,7 @@ export default function ColumnFinder() {
                 ? results.map((column) => (
                     <Link
                       key={column.id}
-                      href={`/archive/${column.slug}`}
+                      href={column.href}
                       className="block hover:underline"
                     >
                       <span className="block font-bold text-sm">
